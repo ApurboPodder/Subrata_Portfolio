@@ -279,3 +279,17 @@ html:not(.scrolled) .hero-copy,html:not(.scrolled) .hero-copy h1,html:not(.scrol
 .work-image-ribbon-item:nth-child(odd){--ribbon-tilt:-2deg}.work-image-ribbon-item:nth-child(even){--ribbon-tilt:2deg}
 .work-image-ribbon-item img{width:100%;height:100%;display:block;object-fit:cover;filter:saturate(.82)}
 @media(max-width:700px){.work-image-ribbon{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;height:104px;margin:-30px auto 48px}.work-image-ribbon-item:nth-child(n+5){display:none}}
+
+.bulk-project-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:10px 0 14px;padding:10px;border:1px solid #e0e4e9;border-radius:9px;background:#f8f9fb}
+.bulk-project-toolbar>span{margin-right:auto;color:#707783;font:11px "DM Mono",monospace;white-space:nowrap}
+.bulk-project-toolbar select{min-width:150px;max-width:100%;padding:7px 9px;border:1px solid #d8dce3;border-radius:6px;background:#fff;font:11px "DM Sans",sans-serif}
+.bulk-project-toolbar button{border:1px solid #d8dce3;border-radius:6px;background:#fff;padding:7px 10px;font-size:11px;cursor:pointer}
+.bulk-project-toolbar button:hover:not(:disabled){border-color:#28243b;color:#bd1688}
+.bulk-project-toolbar button:disabled{opacity:.45;cursor:not-allowed}
+.bulk-project-toolbar .bulk-delete{color:#b33636}
+.bulk-select-all,.bulk-project-check{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+.bulk-select-all{gap:6px;font-size:11px;white-space:nowrap}
+.bulk-project-check input,.bulk-select-all input{width:16px;height:16px;margin:0;accent-color:#bd1688;cursor:pointer}
+.project-publish-status{width:max-content;padding:2px 6px;border-radius:99px;background:#eaf7ec;color:#28703a!important;font-size:9px!important}
+.project-publish-status.is-hidden{background:#f0edf3;color:#746b7c!important}
+@media(max-width:520px){.bulk-project-toolbar{gap:6px;padding:8px}.bulk-project-toolbar>span{flex:1 1 100%;order:2}.bulk-project-toolbar select{flex:1 1 100%;order:3}.bulk-project-toolbar button{flex:1 1 auto}.dash-project{align-items:center}}
