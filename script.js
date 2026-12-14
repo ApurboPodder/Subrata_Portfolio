@@ -216,7 +216,7 @@ async function revealMoreProjects(){
 function getVisibleParentDisciplines(){return disciplines.filter(discipline=>!discipline.parent_id&&discipline.is_visible!==false)}
 function renderWorkImageRibbon(projects){
   const ribbon=document.getElementById('workImageRibbon');if(!ribbon)return;
-  const images=projects.filter(project=>project.image).slice(0,8);
+  const images=projects.slice(visibleProjectLimit,visibleProjectLimit+8).filter(project=>project.image);
   ribbon.innerHTML=images.map(project=>'<div class="work-image-ribbon-item"><img src="'+esc(project.image)+'" alt="" loading="lazy" decoding="async"></div>').join('');
   ribbon.hidden=images.length===0||document.getElementById('showMoreProjects')?.hidden
 }
