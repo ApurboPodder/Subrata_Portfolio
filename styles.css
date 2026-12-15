@@ -309,3 +309,10 @@ html:not(.scrolled) .hero-copy,html:not(.scrolled) .hero-copy h1,html:not(.scrol
 #grid .card-reveal-down{animation:projectRevealDown .46s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(var(--reveal-index,0)*32ms)}
 @keyframes projectRevealDown{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#grid .card-reveal-down{animation:none;opacity:1;transform:none}}
+
+:root{scrollbar-color:#b81788 #f1edf4;scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#f1edf4}
+::-webkit-scrollbar-thumb{border:2px solid #f1edf4;border-radius:999px;background:linear-gradient(180deg,#e044ae,#7848e8)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#c42491,#6335d2)}
+::-webkit-scrollbar-corner{background:#f1edf4}
