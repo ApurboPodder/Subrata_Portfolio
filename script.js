@@ -530,6 +530,19 @@ studioList=function(){
 renderFilters();
 render();
 
+const customScrollbarThumb=document.createElement('div');
+customScrollbarThumb.className='custom-scrollbar-thumb';customScrollbarThumb.setAttribute('aria-hidden','true');document.body.appendChild(customScrollbarThumb);
 let scrollbarHideTimer=0;
-function showScrollbarTemporarily(){const root=document.documentElement;root.classList.add('scrollbar-active');window.clearTimeout(scrollbarHideTimer);scrollbarHideTimer=window.setTimeout(()=>root.classList.remove('scrollbar-active'),1000)}
-window.addEventListener('scroll',showScrollbarTemporarily,{passive:true});
+function updateCustomScrollbar(){
+  const root=document.documentElement,viewport=window.innerHeight,scrollHeight=Math.max(root.scrollHeight,document.body.scrollHeight),maxScroll=Math.max(0,scrollHeight-viewport);
+  if(maxScroll<=0){customScrollbarThumb.style.height='0px';customScrollbarThumb.classList.remove('is-visible');return}
+  const height=Math.max(34,viewport*viewport/scrollHeight),maxTop=viewport-height,top=Math.min(maxTop,Math.max(0,window.scrollY/maxScroll*maxTop));
+  customScrollbarThumb.style.height=height+'px';customScrollbarThumb.style.transform='translate3d(0,'+top+'px,0)'
+}
+function showScrollbarTemporarily(){
+  updateCustomScrollbar();customScrollbarThumb.classList.add('is-visible');window.clearTimeout(scrollbarHideTimer);
+  scrollbarHideTimer=window.setTimeout(()=>customScrollbarThumb.classList.remove('is-visible'),1000)
+}
+window.addEventListener('scroll',showScrollbarTemporarily,{passive:true});window.addEventListener('resize',updateCustomScrollbar,{passive:true});
+if('ResizeObserver' in window){const scrollbarResizeObserver=new ResizeObserver(updateCustomScrollbar);scrollbarResizeObserver.observe(document.documentElement)}
+requestAnimationFrame(updateCustomScrollbar);
