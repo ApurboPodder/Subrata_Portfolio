@@ -293,3 +293,15 @@ html:not(.scrolled) .hero-copy,html:not(.scrolled) .hero-copy h1,html:not(.scrol
 .project-publish-status{width:max-content;padding:2px 6px;border-radius:99px;background:#eaf7ec;color:#28703a!important;font-size:9px!important}
 .project-publish-status.is-hidden{background:#f0edf3;color:#746b7c!important}
 @media(max-width:520px){.bulk-project-toolbar{gap:6px;padding:8px}.bulk-project-toolbar>span{flex:1 1 100%;order:2}.bulk-project-toolbar select{flex:1 1 100%;order:3}.bulk-project-toolbar button{flex:1 1 auto}.dash-project{align-items:center}}
+
+.discipline-actions{position:relative;display:flex;align-items:center;flex-shrink:0}
+.discipline-menu-wrap{position:relative}
+.discipline-menu-trigger{width:34px;height:34px;border:1px solid transparent!important;border-radius:7px!important;background:transparent!important;padding:0!important;color:#6e7280;font-size:22px!important;line-height:1;cursor:pointer}
+.discipline-menu-trigger:hover,.discipline-menu-wrap.is-open .discipline-menu-trigger{background:#f2f3f7!important;border-color:#e1e3e9!important;color:#29263a}
+.discipline-menu{position:absolute;z-index:30;top:calc(100% + 5px);right:0;min-width:178px;padding:5px;border:1px solid #e0e3e9;border-radius:9px;background:#fff;box-shadow:0 12px 30px rgba(28,31,45,.16)}
+.discipline-menu[hidden]{display:none}
+.discipline-menu:not([hidden]){display:grid;gap:2px}
+.discipline-menu button{width:100%;border:0!important;border-radius:6px!important;background:transparent!important;padding:9px 10px!important;text-align:left;font:12px "DM Sans",sans-serif!important;color:#303340;cursor:pointer}
+.discipline-menu button:hover{background:#f3f2f8!important;color:#a20c76}
+.discipline-menu .discipline-menu-delete{color:#b33636}
+.discipline-menu .discipline-menu-delete:hover{background:#fff1f1!important;color:#a52525}

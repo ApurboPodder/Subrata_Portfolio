@@ -342,15 +342,52 @@ populateDisciplineSelect=function(selected){
 };
 
 renderStudioDisciplines=function(){
-  const box=document.getElementById('disciplineList');
-  if(!box)return;
+  const box=document.getElementById('disciplineList');if(!box)return;
   const rows=[{id:'__all_work__',name:'All work',is_visible:portfolioSettings.show_all_work!==false,is_all_work:true},...disciplines.filter(discipline=>!discipline.parent_id).flatMap(parent=>[parent,...disciplines.filter(child=>child.parent_id===parent.id)])];
   box.innerHTML=rows.map(discipline=>{
     const parent=getParentDiscipline(discipline),label=parent?parent.name+' / '+discipline.name:discipline.name;
-    return '<div class="discipline-row '+(discipline.is_visible===false?'is-hidden':'')+(discipline.is_all_work?' all-work-row':'')+(parent?' subdiscipline-row':'')+'"><span class="discipline-name">'+esc(label)+'<small class="discipline-status">'+(discipline.is_visible===false?'Hidden from portfolio':'Visible on portfolio')+'</small></span><div class="discipline-actions"><button type="button" '+(discipline.is_all_work?'data-toggle-all-work':'data-toggle-discipline="'+esc(discipline.id)+'"')+' aria-label="'+(discipline.is_visible===false?'Show ':'Hide ')+esc(label)+'">'+(discipline.is_visible===false?'Show':'Hide')+'</button>'+(discipline.is_all_work?'':'<button type="button" data-delete-discipline="'+esc(discipline.id)+'">Delete</button>')+'</div></div>'
+    const visibilityAction=discipline.is_all_work?'data-toggle-all-work':'data-toggle-discipline="'+esc(discipline.id)+'"';
+    const menu='<div class="discipline-menu-wrap"><button type="button" class="discipline-menu-trigger" data-discipline-menu-toggle aria-label="More actions for '+esc(label)+'" aria-haspopup="menu" aria-expanded="false">⋯</button><div class="discipline-menu" role="menu" hidden><button type="button" role="menuitem" '+visibilityAction+'>'+(discipline.is_visible===false?'Show on portfolio':'Hide from portfolio')+'</button>'+(discipline.is_all_work?'':'<button type="button" role="menuitem" data-rename-discipline="'+esc(discipline.id)+'">Rename</button><button type="button" role="menuitem" class="discipline-menu-delete" data-delete-discipline="'+esc(discipline.id)+'">Delete</button>')+'</div></div>';
+    return '<div class="discipline-row '+(discipline.is_visible===false?'is-hidden ':'')+(discipline.is_all_work?'all-work-row ':'')+(parent?'subdiscipline-row':'')+'"><span class="discipline-name">'+esc(label)+'<small class="discipline-status">'+(discipline.is_visible===false?'Hidden from portfolio':'Visible on portfolio')+'</small></span><div class="discipline-actions">'+menu+'</div></div>'
   }).join('')||'<p class="discipline-empty">No disciplines yet. Add one above.</p>';
-  box.onclick=event=>{const allWork=event.target.closest('[data-toggle-all-work]');if(allWork){toggleAllWork();return}const toggle=event.target.closest('[data-toggle-discipline]');if(toggle){toggleDiscipline(toggle.dataset.toggleDiscipline);return}const remove=event.target.closest('[data-delete-discipline]');if(remove)deleteDiscipline(remove.dataset.deleteDiscipline)}
+  if(!document.documentElement.dataset.disciplineMenuDismissBound){
+    document.addEventListener('click',event=>{if(event.target.closest('.discipline-menu-wrap'))return;document.querySelectorAll('.discipline-menu-wrap.is-open').forEach(wrapper=>{wrapper.classList.remove('is-open');wrapper.querySelector('[data-discipline-menu-toggle]')?.setAttribute('aria-expanded','false');wrapper.querySelector('.discipline-menu')?.setAttribute('hidden','')})});
+    document.documentElement.dataset.disciplineMenuDismissBound='true'
+  }
+  box.onclick=event=>{
+    const trigger=event.target.closest('[data-discipline-menu-toggle]');
+    if(trigger){const wrapper=trigger.closest('.discipline-menu-wrap'),shouldOpen=!wrapper.classList.contains('is-open');box.querySelectorAll('.discipline-menu-wrap.is-open').forEach(item=>{item.classList.remove('is-open');item.querySelector('[data-discipline-menu-toggle]')?.setAttribute('aria-expanded','false');item.querySelector('.discipline-menu')?.setAttribute('hidden','')});if(shouldOpen){wrapper.classList.add('is-open');trigger.setAttribute('aria-expanded','true');wrapper.querySelector('.discipline-menu')?.removeAttribute('hidden')}return}
+    const action=event.target.closest('.discipline-menu [data-toggle-all-work],.discipline-menu [data-toggle-discipline],.discipline-menu [data-rename-discipline],.discipline-menu [data-delete-discipline]');
+    if(!action)return;
+    const wrapper=action.closest('.discipline-menu-wrap');wrapper?.classList.remove('is-open');wrapper?.querySelector('[data-discipline-menu-toggle]')?.setAttribute('aria-expanded','false');wrapper?.querySelector('.discipline-menu')?.setAttribute('hidden','');
+    const allWork=action.closest('[data-toggle-all-work]');if(allWork){toggleAllWork();return}
+    const toggle=action.closest('[data-toggle-discipline]');if(toggle){toggleDiscipline(toggle.dataset.toggleDiscipline);return}
+    const rename=action.closest('[data-rename-discipline]');if(rename){renameDiscipline(rename.dataset.renameDiscipline);return}
+    const remove=action.closest('[data-delete-discipline]');if(remove)deleteDiscipline(remove.dataset.deleteDiscipline)
+  }
 };
+
+async function renameDiscipline(id){
+  const discipline=disciplines.find(item=>item.id===id);if(!discipline)return;
+  const entered=prompt('Rename discipline',discipline.name);if(entered===null)return;
+  const name=entered.trim();if(!name){toast('Enter a discipline name.');return}
+  if(name.length>40){toast('Discipline names must be 40 characters or fewer.');return}
+  if(disciplines.some(item=>item.id!==id&&item.name.toLowerCase()===name.toLowerCase())){toast('That discipline already exists.');return}
+  if(name===discipline.name)return;
+  const affected=getAllProjects().filter(project=>project.kind===discipline.name),updated=[];
+  try{
+    for(const project of affected){const result=await portfolioClient.from('projects').update({category:name}).eq('id',project.id);if(result.error)throw result.error;updated.push(project)}
+    const result=await portfolioClient.from('portfolio_disciplines').update({name}).eq('id',id);if(result.error)throw result.error;
+  }catch(error){
+    const rollbackErrors=[];
+    for(const project of updated){const result=await portfolioClient.from('projects').update({category:discipline.name}).eq('id',project.id);if(result.error)rollbackErrors.push(project.title)}
+    if(rollbackErrors.length){await loadProjects();toast('Rename failed and some project categories could not be restored: '+rollbackErrors.slice(0,3).join(', '));return}
+    toast(error.message||'Could not rename the discipline.');return
+  }
+  if(active===discipline.name)active=name;
+  await loadDisciplines();await loadProjects();studioList();
+  toast('Renamed “'+discipline.name+'” to “'+name+'” and updated '+affected.length+' project'+(affected.length===1?'':'s')+'.')
+}
 
 function syncDisciplineParentSelect(){
   const select=document.getElementById('newDisciplineParent');
