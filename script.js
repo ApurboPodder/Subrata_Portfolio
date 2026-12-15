@@ -560,3 +560,12 @@ function showScrollbarTemporarily(){
 window.addEventListener('scroll',showScrollbarTemporarily,{passive:true});window.addEventListener('resize',updateCustomScrollbar,{passive:true});
 if('ResizeObserver' in window){const scrollbarResizeObserver=new ResizeObserver(updateCustomScrollbar);scrollbarResizeObserver.observe(document.documentElement)}
 requestAnimationFrame(updateCustomScrollbar);
+
+const fullscreenToggle=document.getElementById('fullscreenToggle');
+if(fullscreenToggle){
+  const updateFullscreenToggle=()=>{const active=Boolean(document.fullscreenElement),label=active?'Exit full screen':'Enter full screen';fullscreenToggle.innerHTML=active?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>':'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';fullscreenToggle.setAttribute('aria-label',label);fullscreenToggle.title=label;fullscreenToggle.setAttribute('aria-pressed',String(active))};
+  fullscreenToggle.addEventListener('click',async()=>{primaryNav?.classList.remove('is-open');menuToggle?.setAttribute('aria-expanded','false');menuToggle?.setAttribute('aria-label','Open navigation');try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(error){toast('Could not change full screen mode in this browser.')}});
+  document.addEventListener('fullscreenchange',updateFullscreenToggle);
+  document.addEventListener('fullscreenerror',()=>toast('Full screen is not available here.'));
+  updateFullscreenToggle()
+}

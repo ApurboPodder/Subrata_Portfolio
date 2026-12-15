@@ -340,3 +340,15 @@ html.scrollbar-active{scrollbar-color:transparent rgba(120,72,232,.09)!important
 ::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 .custom-scrollbar-thumb.is-visible{pointer-events:auto;cursor:grab;touch-action:none}
 .custom-scrollbar-thumb.is-dragging{cursor:grabbing;opacity:1}
+
+.nav .fullscreen-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #ffffff80;border-radius:24px;padding:10px 14px;background:transparent;color:inherit;font-size:14px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:color .25s ease,border-color .25s ease,background-color .25s ease}
+.nav .fullscreen-toggle:hover{background:#fff;color:#201a24}
+.scrolled .top .nav .fullscreen-toggle{color:#211d26;border-color:#211d2666}
+.scrolled .top .nav .fullscreen-toggle:hover{background:#211d26;color:#fff}
+@media(max-width:700px){.top .nav .fullscreen-toggle{width:100%;font-size:12px;padding:10px 12px}}
+
+.nav .fullscreen-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.nav .fullscreen-toggle{width:36px;height:36px;padding:0;border-radius:50%;flex:0 0 36px}
+.nav .fullscreen-toggle svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){.top .nav .fullscreen-toggle{width:36px;height:36px;align-self:center}}
