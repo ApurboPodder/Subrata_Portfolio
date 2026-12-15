@@ -529,3 +529,7 @@ studioList=function(){
 
 renderFilters();
 render();
+
+let scrollbarHideTimer=0;
+function showScrollbarTemporarily(){const root=document.documentElement;root.classList.add('scrollbar-active');window.clearTimeout(scrollbarHideTimer);scrollbarHideTimer=window.setTimeout(()=>root.classList.remove('scrollbar-active'),1000)}
+window.addEventListener('scroll',showScrollbarTemporarily,{passive:true});
