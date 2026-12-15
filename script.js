@@ -532,6 +532,20 @@ render();
 
 const customScrollbarThumb=document.createElement('div');
 customScrollbarThumb.className='custom-scrollbar-thumb';customScrollbarThumb.setAttribute('aria-hidden','true');document.body.appendChild(customScrollbarThumb);
+let scrollbarDrag=null;
+customScrollbarThumb.addEventListener('pointerdown',event=>{
+  const root=document.documentElement,viewport=window.innerHeight,scrollHeight=Math.max(root.scrollHeight,document.body.scrollHeight),maxScroll=scrollHeight-viewport,maxTop=viewport-customScrollbarThumb.offsetHeight;
+  if(maxScroll<=0||maxTop<=0)return;
+  scrollbarDrag={pointerId:event.pointerId,startY:event.clientY,startScroll:window.scrollY,maxScroll,maxTop,previousBehavior:root.style.scrollBehavior};
+  root.style.scrollBehavior='auto';customScrollbarThumb.classList.add('is-dragging');customScrollbarThumb.setPointerCapture(event.pointerId);event.preventDefault()
+});
+customScrollbarThumb.addEventListener('pointermove',event=>{
+  if(!scrollbarDrag||event.pointerId!==scrollbarDrag.pointerId)return;
+  const next=Math.max(0,Math.min(scrollbarDrag.maxScroll,scrollbarDrag.startScroll+(event.clientY-scrollbarDrag.startY)*scrollbarDrag.maxScroll/scrollbarDrag.maxTop));
+  document.documentElement.scrollTop=next;document.body.scrollTop=next
+});
+function finishScrollbarDrag(event){if(!scrollbarDrag||event.pointerId!==scrollbarDrag.pointerId)return;document.documentElement.style.scrollBehavior=scrollbarDrag.previousBehavior;scrollbarDrag=null;customScrollbarThumb.classList.remove('is-dragging')}
+customScrollbarThumb.addEventListener('pointerup',finishScrollbarDrag);customScrollbarThumb.addEventListener('pointercancel',finishScrollbarDrag);
 let scrollbarHideTimer=0;
 function updateCustomScrollbar(){
   const root=document.documentElement,viewport=window.innerHeight,scrollHeight=Math.max(root.scrollHeight,document.body.scrollHeight),maxScroll=Math.max(0,scrollHeight-viewport);

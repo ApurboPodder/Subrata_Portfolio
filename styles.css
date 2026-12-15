@@ -331,3 +331,12 @@ html.scrollbar-active{scrollbar-color:transparent transparent!important}
 .custom-scrollbar-thumb{position:fixed;z-index:10000;top:0;right:2px;width:6px;height:0;border-radius:999px;background:linear-gradient(180deg,rgba(224,68,174,.9),rgba(120,72,232,.88));opacity:0;pointer-events:none;transition:opacity .38s ease;will-change:transform,opacity}
 .custom-scrollbar-thumb.is-visible{opacity:1}
 @media(prefers-reduced-motion:reduce){.custom-scrollbar-thumb{transition:none}}
+
+:root{scrollbar-color:transparent rgba(120,72,232,.09)!important}
+html.scrollbar-active{scrollbar-color:transparent rgba(120,72,232,.09)!important}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:linear-gradient(180deg,rgba(224,68,174,.08),rgba(120,72,232,.08))!important;border-radius:999px}
+
+:root{scrollbar-width:none!important}
+::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.custom-scrollbar-thumb.is-visible{pointer-events:auto;cursor:grab;touch-action:none}
+.custom-scrollbar-thumb.is-dragging{cursor:grabbing;opacity:1}
