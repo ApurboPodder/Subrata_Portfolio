@@ -227,6 +227,7 @@ function disciplineDisplayName(name){const discipline=getDiscipline(name),parent
 function projectMatchesDiscipline(project,name){return project.kind===name}
 function getVisibleDisciplines(){const roots=disciplines.filter(discipline=>!discipline.parent_id&&discipline.is_visible!==false);return roots.flatMap(parent=>[parent,...disciplines.filter(child=>child.parent_id===parent.id&&child.is_visible!==false)])}
 let expandedDisciplineId=null,projectOrderKey='',projectSourceOrder=[],projectRenderOrder=[];
+let revealAnimationRange=null;
 function projectAspectRatio(project){
   if(Number.isFinite(project.aspectRatio))return Promise.resolve(project.aspectRatio);
   if(!project.image)return Promise.resolve(1);
@@ -250,7 +251,7 @@ async function revealMoreProjects(){
     if(!batch.length||orderKey!==projectOrderKey)return;
     const sorted=await sortProjectBatch(batch);
     if(orderKey!==projectOrderKey||start!==visibleProjectLimit)return;
-    projectRenderOrder.splice(start,sorted.length,...sorted);visibleProjectLimit=end;render()
+    projectRenderOrder.splice(start,sorted.length,...sorted);visibleProjectLimit=end;revealAnimationRange={start,end};render()
   }finally{if(button)button.disabled=false}
 }
 function getVisibleParentDisciplines(){return disciplines.filter(discipline=>!discipline.parent_id&&discipline.is_visible!==false)}
@@ -273,8 +274,10 @@ render=function(direction=0){
     const subdisciplineLabel=isSubdiscipline?'<div class="card-discipline-label">'+esc(project.kind)+'</div>':'';
     const imageStyle=isSubdiscipline?'display:block;width:100%;height:auto;object-fit:contain':'display:block;width:100%;height:auto;object-fit:unset';
     const storybook=isStoryBookProject(project);
-    return '<article class="card'+(String(project.kind||'').trim().toLowerCase()==='icon design'?' card-icon-design':'')+(isSubdiscipline?' card-subdiscipline':'')+'" role="button" tabindex="0" aria-label="Open project: '+esc(project.title)+'" data-index="'+index+'"><div class="art art-'+(project.art||'custom')+'">'+(project.image?'<img loading="lazy" decoding="async" src="'+esc(project.image)+'" data-original="'+esc(project.originalImage||project.image)+'" onerror="this.onerror=null;this.src=this.dataset.original" alt="" style="'+imageStyle+'">':(project.art&&project.art!=='custom'?art(project):'<div class="art-inner" style="font-size:76px">'+esc(project.icon||'✳')+'</div>'))+'</div>'+(storybook?'<div class="storybook-card-title">'+esc(project.title)+'</div>'+(project.hasStorybookGallery?'<div class="storybook-page-count">'+String(project.galleryImages.length)+' pages</div>':''):subdisciplineLabel)+'</article>'
+    return '<article class="card'+(String(project.kind||'').trim().toLowerCase()==='icon design'?' card-icon-design':'')+(isSubdiscipline?' card-subdiscipline':'')+(revealAnimationRange&&index>=revealAnimationRange.start&&index<revealAnimationRange.end?' card-reveal-down':'')+'"'+(revealAnimationRange&&index>=revealAnimationRange.start&&index<revealAnimationRange.end?' style="--reveal-index:'+String(index-revealAnimationRange.start)+'"':'')+' role="button" tabindex="0" aria-label="Open project: '+esc(project.title)+'" data-index="'+index+'"><div class="art art-'+(project.art||'custom')+'">'+(project.image?'<img loading="lazy" decoding="async" src="'+esc(project.image)+'" data-original="'+esc(project.originalImage||project.image)+'" onerror="this.onerror=null;this.src=this.dataset.original" alt="" style="'+imageStyle+'">':(project.art&&project.art!=='custom'?art(project):'<div class="art-inner" style="font-size:76px">'+esc(project.icon||'✳')+'</div>'))+'</div>'+(storybook?'<div class="storybook-card-title">'+esc(project.title)+'</div>'+(project.hasStorybookGallery?'<div class="storybook-page-count">'+String(project.galleryImages.length)+' pages</div>':''):subdisciplineLabel)+'</article>'
   }).join('');
+  grid.querySelectorAll('.card-reveal-down').forEach(card=>card.addEventListener('animationend',()=>card.classList.remove('card-reveal-down'),{once:true}));
+  revealAnimationRange=null;
   document.getElementById('projectCount').textContent='('+String(all.length).padStart(2,'0')+')';
   const moreButton=document.getElementById('showMoreProjects'),remaining=shown.length-projectsToRender.length;
   if(moreButton){moreButton.hidden=remaining<=0;moreButton.textContent='Show More'}
